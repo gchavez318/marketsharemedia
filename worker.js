@@ -1,6 +1,8 @@
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const fail=(message,status)=>json({ok:false,message},status);
-const allowedHost=h=>h==='www.marketsharemediaagency.com'||h==='marketsharemediaagency.com'||h==='marketsharemedia.gchavez318.workers.dev'||/^version-3-[45]-marketsharemedia\.gchavez318\.workers\.dev$/.test(h);
+
+const allowedHost=h=>h==='www.marketsharemediaagency.com'||h==='marketsharemediaagency.com'||h==='marketsharemedia.gchavez318.workers.dev'||/^version-3-[45]-marketsharemedia\.gchavez318\.workers\.dev$/.test(h)||/^[a-f0-9]{8}-marketsharemedia\.gchavez318\.workers\.dev$/.test(h);
+
 export default {async fetch(req,env){
  const url=new URL(req.url); if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
  if(url.pathname==='/api/config'&&req.method==='GET')return json({siteKey:env.TURNSTILE_SITE_KEY||'',ready:!!(env.RESEND_API_KEY&&env.TURNSTILE_SECRET_KEY&&env.TURNSTILE_SITE_KEY)});
