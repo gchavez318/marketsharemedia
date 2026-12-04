@@ -3,11 +3,15 @@ const fail=(message,status)=>json({ok:false,message},status);
 const allowedHost=h=>h==='www.marketsharemediaagency.com'||h==='marketsharemediaagency.com'||h==='marketsharemedia.gchavez318.workers.dev'||/^version-3-[456]-marketsharemedia\.gchavez318\.workers\.dev$/.test(h);
 export default {async fetch(req,env){
  const url=new URL(req.url); if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
- if(url.pathname==='/api/config'&&req.method==='GET')return json({siteKey:env.TURNSTILE_SITE_KEY||'',ready:!!(env.RESEND_API_KEY&&env.TURNSTILE_SECRET_KEY&&env.TURNSTILE_SITE_KEY)});
+ 
+ const siteKeyValid = env.TURNSTILE_SITE_KEY === '0x4AAAAAAGdlf3tERviXdRDD';
+ const credentialsReady = !!(siteKeyValid && env.RESEND_API_KEY && env.TURNSTILE_SECRET_KEY);
+ if(url.pathname==='/api/config'&&req.method==='GET')return json({siteKey:siteKeyValid?'0x4AAAAAAGdlf3tERviXdRDD':'',ready:credentialsReady});
+
  if(url.pathname!=='/api/lead')return fail('Not found.',404);
  if(req.method!=='POST')return fail('Method not allowed.',405);
  if(!allowedHost(url.hostname)||req.headers.get('Origin')!==url.origin)return fail('Invalid origin.',403);
- if(!env.RESEND_API_KEY||!env.TURNSTILE_SECRET_KEY||!env.TURNSTILE_SITE_KEY)return fail('Online submission is not available yet. Please call us.',503);
+ if(!credentialsReady)return fail('Online submission is not available yet. Please call us.',503);
  if(!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('Invalid request.',415);
  try {
  const reader=req.body?.getReader(); if(!reader)return fail('Invalid request.',400); let size=0; const chunks=[]; while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>16000){await reader.cancel();return fail('Request too large.',413)}chunks.push(value)} const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length} let d;try{d=JSON.parse(new TextDecoder().decode(bytes))}catch{return fail('Invalid request.',400)}
