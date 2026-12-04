@@ -1,8 +1,7 @@
 {
   "name": "marketsharemedia",
   "compatibility_date": "2026-11-30",
-  "assets": {
-    "directory": "./public",
-    "not_found_handling": "404-page"
-  }
+  "main": "worker.js",
+  "assets": {"directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"]},
+  "previews": {}
 }
